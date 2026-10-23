@@ -20,7 +20,7 @@ const MAX_SCROLL_SPEED = 150;
 const SCROLL_ACCELERATION_EXPONENT = 1.35;
 const EDGE_INTENSITY_THRESHOLD = 0.995;
 const EDGE_TIME_TO_MAX_MS = 1800;
-const EDGE_MAX_TIME_MULTIPLIER = 3.5;
+const EDGE_MAX_TIME_MULTIPLIER = 6;
 
 const getTimestamp = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

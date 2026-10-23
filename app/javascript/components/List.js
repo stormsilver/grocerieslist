@@ -150,10 +150,10 @@ export const List = () => {
   return (
     <div className="list-page">
       <PageHeader>
-        <div className="col-10">
+        <div className="col flex-grow-1">
           <Search onSearch={onSearch} searchTerm={searchTerm} />
         </div>
-        <div className="col-2 justify-content-end d-flex gap-2 align-items-center">
+        <div className="col-auto flex-shrink-0 justify-content-end d-flex gap-2 align-items-center">
           <button
             type="button"
             className="btn"
