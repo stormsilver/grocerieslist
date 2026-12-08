@@ -1,8 +1,6 @@
-* bug: scrolling down makes the header scroll out of view, it used to be sticky but now it's not
-* bug: the expand all categories button is not visible on an iphone 13 pro size screen when in portrait mode, but it is visible in landscape mode. need to make it visible in both modes
 * scroll speed on actual mobile device is still too slow, despite it being just right on the desktop version. need to increase the acceleration multiplier
+  - bumped scroll multipler from 3.5 to 6
 * In the Products tab:
-  * bug: in mobile view, the search bar covers up the expand all button
   * searching should show matches in all categories, expanding categories as needed, hiding categories that don't have matches
 * In the List tab:
   * collapse "not at this store" by default

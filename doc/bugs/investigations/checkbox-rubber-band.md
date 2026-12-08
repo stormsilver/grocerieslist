@@ -13,11 +13,23 @@
 
 ## Investigation
 
-- `Item.onCheckUncheck` mutates `item.needed` and local `checked` state immediately, then schedules `sync()` (`app/javascript/components/Item.js`). The debounce delay is one second (`app/javascript/contexts/ApiContext.js`), so the reported half-second timing does not exactly match the scheduled request; a refetch/broadcast or other pending mutation may be involved.
-- `f216c4c` introduced Action Cable invalidation. Its `received` callback invalidates item queries for every broadcast of `items` or `store_items`, including broadcasts caused by this same browser's successful save. That can trigger refetches while local edits and saves are in flight.
-- The same commit added `lock_version` checks. `BagOfHolding.save()` throws on a non-OK response, and the mutation exposes an error state, but there is no conflict-specific UI reconciliation in `ApiContext`. A rejected stale write can therefore leave the optimistic checkbox showing a value that is not persisted.
-- `b6658ad` added an effect in `Item` that copies `item.needed` into `checked` whenever the model value changes. This is sensible for external updates, but it makes model replacement/refetch directly capable of overwriting the optimistic local state.
-- No controlled reproduction or network trace has been collected. The precise trigger and request ordering remain unverified.
+- `Item.onCheckUncheck` mutates `item.needed` and local `checked` state immediately, then schedules `sync()` (`app/javascript/components/Item.js`). The debounce delay is one second (`app/javascript/contexts/ApiContext.js`).
+- `b6658ad` added an effect in `Item` that copies `item.needed` into `checked` whenever the model value changes: `useEffect(() => { setChecked(!item.needed); }, [item.needed])`. This makes any model replacement or refetch immediately overwrite optimistic local component state.
+- **Root Cause Mechanism Identified (In-Flight Save Wipes Memory Storage):**
+  1. User checks Item A at $t = 0$. Sync is scheduled for $t = 1000\text{ms}$.
+  2. At $t = 1000\text{ms}$, `performSync()` fires. `BagOfHolding.save()` calculates dirty instances, serializes the payload, and initiates `fetch(PATCH /api/items)`.
+  3. While this HTTP request is in flight ($t = 1100\text{ms}$), the user checks Item B. `Item.js` immediately mutates `itemB.needed` on the shared in-memory model in `this.#storage`, updates local state, and schedules a new debounced sync for $t = 2100\text{ms}$.
+  4. At $t = 1200\text{ms}$, the HTTP response for Item A returns `204 No Content` (`response.ok` is true).
+  5. Line 108 of `app/javascript/api/BagOfHolding.js` runs `this.#reset()`. **`this.#reset()` wipes `this.#storage = {}`, `this.#snapshots = {}`, and `this.#newInstances = []` completely.** The in-memory mutation on Item B is now lost from `#storage`.
+  6. `performSync`'s `onSuccess` callback calls `queryClient.invalidateQueries(...)`.
+  7. In `Api.getItemsByCategory` (and `getItemsByStore`), `await this.#items.fetchAllIfEmpty()` executes. Because `this.#storage` was wiped by `this.#reset()`, `this.isEmpty` evaluates to `true`, forcing an immediate GET request to `/api/items`.
+  8. The GET response contains the server's current database state—which does NOT yet have the user's edit to Item B.
+  9. New `Item` instances are constructed from the server response and stored in `this.#storage`.
+  10. React Query delivers the new items to the UI. Item B renders with the server's older `needed` value.
+  11. Item B's `useEffect` fires, setting `checked` back to the pre-edit value. **The checkbox visibly rubber-bands back.**
+  12. When the debounced sync for Item B finally fires at $t = 2100\text{ms}$, `BagOfHolding.save()` evaluates `dirtyInstances`. Since `this.#storage` was repopulated with clean records whose snapshots match their properties, `isDirty` returns false for all records. **The user's edit to Item B is silently and permanently dropped.**
+- `f216c4c` introduced Action Cable invalidation. Its `received` callback invalidates item queries for every broadcast of `items` or `store_items`, including broadcasts caused by this same browser's successful save, exacerbating refetch timing collisions during rapid edits.
+- Stale lock rejections: `BagOfHolding.save()` throws on a 409 response. While `isSyncError` turns the indicator red, the UI does not revert the checkbox or recover the record. Stale local records remain in `#storage` and repeatedly fail on subsequent sync calls.
 
 ## Suggestions
 
