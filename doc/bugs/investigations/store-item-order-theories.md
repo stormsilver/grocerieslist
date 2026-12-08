@@ -107,6 +107,68 @@ The UI uses truthiness (`item.order`) to split ordered and unordered rows. `null
 
 **Check:** wait for the sync indicator to finish before reload, and verify a PATCH response occurred. Compare with an immediate reload after drop.
 
+### 11. Cross-store drag mutates and persists the source store's StoreItem order
+
+**Status: confirmed code defect.**
+
+When an item currently assigned to Store A is dragged from "Not at this store" into "In order" at Store B:
+- `activeItem` is the `StoreItem` belonging to Store A (`activeItem.store.id === Store A`).
+- `onReordered` calls `insertIntoFullOrder(fullOrderedItems, sortedItems['current-ordered'], activeItem)`.
+- Inside `insertIntoFullOrder`, `assignOrder` mutates `activeItem.order` to Store B's calculated order.
+- `activeItem` remains registered in `BagOfHolding` under Store A's store item ID. Because its `order` property was mutated, it is flagged as dirty.
+- `onReordered` then calls `api.createStoreItem(new StoreItem({ ...activeItem, store: currentStore }))` to create Store B's record.
+- When `sync()` saves, it sends **both** an update modifying Store A's record to Store B's order value and an insert for Store B.
+- Result: dragging an item into one store silently corrupts the order of the store it came from.
+
+**Check:** drag an item from "Not at this store" to "In order" while inspecting the PATCH payload to `/api/store_items`. Verify whether the payload includes an update modifying an existing `StoreItem` belonging to a different store.
+
+### 12. Downward drag in Generate list mode skips past hidden items
+
+**Status: confirmed insertion behavior; whether it is a defect depends on the intended placement rule for hidden rows.**
+
+In `Shop.js`, `insertIntoFullOrder` computes where to insert a visible item into the complete list of ordered items:
+```javascript
+if (nextVisibleItem) {
+  const nextIndex = orderedItems.findIndex((item) => item.itemId === nextVisibleItem.itemId);
+  if (nextIndex !== -1) insertionIndex = nextIndex;
+} else if (previousVisibleItem) {
+  const previousIndex = orderedItems.findIndex((item) => item.itemId === previousVisibleItem.itemId);
+  if (previousIndex !== -1) insertionIndex = previousIndex + 1;
+}
+```
+When a moved item has a next visible neighbor, the algorithm inserts it immediately before that neighbor. Hidden items between the previous and next visible neighbors therefore remain before the moved item. This preserves the relative order of hidden rows and the visible sequence, but a user who expects the moved item immediately after the previous visible row will see it farther down after leaving Generate list mode. The repo's existing fix documents “before the next visible neighbor” as the intended rule, so this is a confirmed behavior and an expectation question, not a confirmed defect.
+
+**Check:** if a report matches this behavior, clarify where hidden rows should sit relative to a moved visible row. Then test a downward move with hidden rows between the visible neighbors and compare the full order with that rule.
+
+### 13. Dragging from "Not at this store" to "Unordered" fails to save
+
+**Status: confirmed code defect.**
+
+In `Shop.js`:
+- In `onReordering`: the `current-unordered` case calls `activeItem.unmarkForDeletion()`, but does **not** call `activeItem.markForNew()`.
+- In `onReordered`: `insertIntoFullOrder` is only called if `overContainerId === 'current-ordered'`.
+- Furthermore, `api.createStoreItem(...)` is only called `if (activeItem.isMarkedForNew)`.
+- Since neither condition is met when dropping into `current-unordered`, no store item is created in `BagOfHolding` and no PATCH is sent.
+- The item appears in "Unordered" only until the next render, query refresh, or page reload, then snaps back to "Not at this store".
+
+**Check:** drag an item from "Not at this store" to "Unordered". Observe network traffic (no PATCH is dispatched) and reload the page (item reverts to "Not at this store").
+
+### 14. Action Cable invalidation bypass for items and stores
+
+**Status: confirmed root cause of cross-device order desync.**
+
+As detailed in [checkbox-state-divergence.md](checkbox-state-divergence.md), `getItemsByStore` calls `this.#items.fetchAllIfEmpty()` and `this.#stores.fetchAllIfEmpty()`. While `storeItems.fetchAll()` refetches `store_items`, if another client renames an item or reassigns categories, the tied order name comparisons in `compareByOrder` (`diff === 0 ? sortByName(a, b) : diff`) continue to use the stale in-memory item names.
+
+### 15. A remote store-items broadcast can discard a local reorder before its debounced save
+
+**Status: confirmed code path; timing-dependent reproduction not yet recorded.**
+
+When Shop is open and a local drag changes a `StoreItem.order`, `onReordered` schedules `sync()` with a one-second debounce. Before that save starts, another client can save a store-item change and broadcast `store_items`. `ApiContext` invalidates the active Shop query. Its query function calls `this.#storeItems.fetchAll()` unconditionally, and `BagOfHolding.fetchAll()` calls `#reset()` after the GET response, replacing the bag's storage, snapshots, and staged instances with server records. That reset discards the still-dirty local order change. The query then renders the server order, and when the delayed sync fires it may find no dirty record to send.
+
+This is distinct from a failed PATCH: the local edit can be lost before any PATCH for it is issued. If the GET response arrives while the user is still dragging, it can also replace the model objects referenced by the drag and preview state.
+
+**Check:** with two clients on the same store, drag an item in client A and, within one second, change a store-item assignment/order in client B. Capture the broadcast, client A's GET and PATCH requests, and the final order after reload. The predicted failure is that A's GET completes, no PATCH containing A's reorder is sent, and the order reverts to the server state.
+
 ## Less likely explanations
 
 - **Unordered API response order:** `/api/store_items` has no explicit SQL order, but the Shop UI sorts the ordered bucket by `order`; this alone does not explain the ordered section appearing randomly.
@@ -120,5 +182,6 @@ The UI uses truthiness (`item.order`) to split ordered and unordered rows. `null
 3. Capture drag start/over/end IDs and container IDs, including whether collision detection fell back to `lastOverId` and whether auto-scroll was active.
 4. Capture the `store_items` PATCH payload and response status/body.
 5. Fetch the records again after the response and compare three sequences: database/API order values, the submitted values, and the rendered order.
+6. For reports involving another active client, capture its Action Cable event and any refetch that completes during the one-second save debounce; determine whether the local write-model bag was reset before its PATCH.
 
 The first boundary where those sequences differ identifies whether the problem is collision/interaction, client staging, save/conflict handling, or display sorting.
