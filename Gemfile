@@ -1,19 +1,22 @@
+# frozen_string_literal: true
+
 source 'https://rubygems.org'
 
-ruby '3.3.0'
+ruby '4.0.10'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem 'rails', '~> 7.1.3'
+gem 'rails', '~> 8.1.4'
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
 
-# Use sqlite3 as the database for Active Record
-gem 'litestack', '~> 0.4.3'
-gem 'sqlite3', '~> 1.4'
+# Use Rails' built-in SQLite adapter and database-backed cache/cable stores
+gem 'solid_cable'
+gem 'solid_cache'
+gem 'sqlite3', '~> 2.10.2'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '>= 5.0'
+gem 'puma', '>= 8.0'
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem 'jsbundling-rails'
@@ -24,23 +27,13 @@ gem 'cssbundling-rails'
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem 'jbuilder'
 
-# Use Redis adapter to run Action Cable in production
-# gem "redis", ">= 4.0.1"
-
-# Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
-# gem "kredis"
-
-# Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
-
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: %i[windows jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-# gem "image_processing", "~> 1.2"
+gem 'amazing_print', '>= 3.0'
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -60,10 +53,10 @@ group :development do
 
   # Speed up commands on slow machines / big apps [https://github.com/rails/spring]
   # gem "spring"
-  gem 'dockerfile-rails', '>= 1.6'
+  gem 'dockerfile-rails', '>= 1.7.10'
 
-  gem 'derailed_benchmarks', github: 'zombocom/derailed_benchmarks', branch: 'main'
-  gem 'rubocop', '~> 1.61'
+  # gem 'derailed_benchmarks', github: 'zombocom/derailed_benchmarks', branch: 'main'
+  gem 'rubocop', '~> 1.93'
 end
 
 # group :test do
@@ -71,5 +64,3 @@ end
 #   gem "capybara"
 #   gem "selenium-webdriver"
 # end
-
-gem 'awesome_print', '~> 1.9'

@@ -48,14 +48,28 @@ Rails domain logic sits in `app/` (controllers, models, jobs, views). React modu
 
 ## Coding Style & Naming Conventions
 
-Use two-space indentation for Ruby and follow Rails naming (singular model classes, plural controllers ending with `Controller`). Keep service objects and jobs cohesive and in their dedicated subdirectories. Frontend code follows the React/Airbnb ESLint profile; name components in PascalCase, hooks in camelCase, and group co-located styles under the same folder. Format JavaScript and TypeScript with Prettier (`bunx prettier --write`) to enforce the 120-character width, single quotes, and trailing commas. Run `bundle exec rubocop` and `bunx eslint app/javascript` before opening a review to catch style regressions.
+Use two-space indentation for Ruby and follow Rails naming (singular model classes, plural controllers ending with `Controller`). Keep service objects and jobs cohesive and in their dedicated subdirectories. Frontend code uses ESLint's recommended rules with React and React Hooks recommendations; name components in PascalCase, hooks in camelCase, and group co-located styles under the same folder. Format JavaScript and TypeScript with Prettier (`bunx prettier --write`) to enforce the 120-character width, single quotes, and trailing commas. Run `bundle exec rubocop`, `bun run lint`, and `bunx prettier --check app/javascript` before opening a review to catch style regressions.
 
 ## Testing Guidelines
 
-The suite uses Minitest with parallel workers. Name tests imperatively (`test 'returns inventory count' do`) and rely on fixtures for baseline data. Run `bin/rails test` for the full suite or scope to a path such as `bin/rails test test/models` when iterating. Keep system tests in `test/system/` focused on critical flows and ensure database state resets via `bin/rails db:test:prepare` when schema changes.
+Ruby tests use Rails Minitest with parallel workers. Name tests imperatively (`test 'returns inventory count' do`) and rely on fixtures for baseline data. Commands:
 
-JS tests use vitest.
+- `bin/rails test` runs the full Ruby suite.
+- `bin/rails test test/models` (or another test directory) runs tests in that directory.
+- `bin/rails test test/models/item_test.rb` runs one test file; add `:LINE` to run a specific test, for example `bin/rails test test/models/item_test.rb:12`.
+- `bin/rails db:test:prepare` prepares the test database after schema changes.
 
-## Commit & Pull Request Guidelines
+JavaScript unit and component tests use Vitest with happy-dom. Commands:
 
-Keep commits small, descriptive, and imperative, mirroring the existing history (`"Add pantry item drag"`). Reference related issues and call out migrations, data backfills, or feature flags in the PR description. Include screenshots or console snippets for visible UI changes, and double-check that `bin/rails test` and key Bun build commands succeed before requesting review.
+- `bun run test` runs all JS tests once.
+- `bun run test -- app/javascript/components/__tests__/List.test.jsx` runs a specific test file (or pass a Vitest name filter).
+- `bun run test:watch` starts Vitest in watch mode.
+- `bun run test:coverage` runs the JS suite and writes text and HTML coverage reports to `coverage/`.
+
+End-to-end browser tests use Playwright and live in `e2e/`. The configured web server builds JS and CSS, prepares and seeds the Rails test database, then starts the app. Commands:
+
+- `bun run test:e2e` runs the full browser suite.
+- `bun run test:e2e -- e2e/store-order.spec.js` runs one spec file (Playwright options can also be passed after `--`).
+- `bunx playwright install chromium` installs the browser required for the suite after `bun install`.
+
+The E2E suite uses a dedicated Rails test database and resets it to known scenarios; it does not use development data. See `e2e/README.md` for suite details.

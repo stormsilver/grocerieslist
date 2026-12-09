@@ -1,5 +1,5 @@
-@import 'bootstrap/scss/bootstrap';
-@import 'bootstrap-icons/font/bootstrap-icons';
+@use 'bootstrap/scss/bootstrap';
+@use 'bootstrap-icons/font/bootstrap-icons';
 
 // declare a CSS variable for the navbar height
 :root {
@@ -36,10 +36,6 @@ label.btn {
 
 main {
   padding-top: var(--groceries-navbar-height);
-}
-
-.shop-page {
-  // overflow-y: auto;
 }
 
 .page-header {
@@ -112,6 +108,7 @@ main {
 
   .check-circle {
     margin-right: 0.75rem;
+
     label {
       font-size: 1.25rem;
     }
@@ -134,6 +131,7 @@ main {
 
 .empty-drop-zone {
   min-height: 3rem;
+
   &.drag-over {
     background-color: white;
   }
