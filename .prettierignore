@@ -1,0 +1,4 @@
+app/assets/builds/
+app/javascript/types/serializers/
+coverage/
+node_modules/

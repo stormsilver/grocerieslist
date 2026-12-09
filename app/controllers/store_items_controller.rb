@@ -1,10 +1,8 @@
 class StoreItemsController < ApplicationController
-  before_action :set_store_item, only: %i[show]
-
   # GET /store_items
   # GET /store_items.json
   def index
-    @store_items = StoreItem.all
+    render json: StoreItemResource.new(StoreItem.all).serialize
   end
 
   # PATCH/PUT /store_items
@@ -57,10 +55,7 @@ class StoreItemsController < ApplicationController
 
     broadcast_changes(
       type: 'store_items',
-      updates: serialize_records(
-        created_items + updated_items,
-        fields: %w[id created_at updated_at store_id item_id order]
-      ),
+      updates: serialize_records(created_items + updated_items, resource: StoreItemResource),
       deletes: destroyed_ids
     )
 
@@ -68,11 +63,6 @@ class StoreItemsController < ApplicationController
   end
 
   private
-
-  # Use callbacks to share common setup or constraints between actions.
-  def set_store_item
-    @store_item = StoreItem.find(params[:id])
-  end
 
   def store_item_params_for_bulk_update
     params.require(:store_items).collect do |item_params|
@@ -108,13 +98,13 @@ class StoreItemsController < ApplicationController
         {
           id: record.id,
           reason: 'missing_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at store_id item_id order]).first
+          current: serialize_records(record, resource: StoreItemResource)
         }
       elsif record.lock_version != item[:lock_version].to_i
         {
           id: record.id,
           reason: 'stale_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at store_id item_id order]).first
+          current: serialize_records(record, resource: StoreItemResource)
         }
       end
     end

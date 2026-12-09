@@ -19,12 +19,8 @@ class ApplicationController < ActionController::Base
     render json: { conflicts: }, status: :conflict
   end
 
-  def serialize_records(records, fields:)
-    records.map do |record|
-      record.attributes.slice(*fields).merge('lock_version' => record.lock_version).deep_transform_keys do |key|
-        key.to_s.camelize(:lower)
-      end
-    end
+  def serialize_records(records, resource:)
+    resource.new(records).serializable_hash
   end
 
   def broadcast_changes(type:, updates:, deletes: [])

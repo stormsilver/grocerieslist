@@ -9,6 +9,16 @@ class StoresControllerTest < ActionDispatch::IntegrationTest
     @store_to_remove = stores(:two)
   end
 
+  test 'index returns camelCase serialized stores' do
+    get stores_url, as: :json
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal Store.count, body.length
+    first_store = body.find { |entry| entry['id'] == @store.id }
+    assert_not_nil first_store
+    assert_equal %w[id createdAt updatedAt lockVersion name], first_store.keys
+  end
+
   test 'updates, creates, and removes stores' do
     payload = {
       stores: [

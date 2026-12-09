@@ -9,6 +9,16 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     @category_to_remove = categories(:two)
   end
 
+  test 'index returns camelCase serialized categories' do
+    get categories_url, as: :json
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal Category.count, body.length
+    first_category = body.find { |entry| entry['id'] == @category.id }
+    assert_not_nil first_category
+    assert_equal %w[id createdAt updatedAt lockVersion name], first_category.keys
+  end
+
   test 'updates, creates, and removes categories' do
     payload = {
       categories: [

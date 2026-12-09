@@ -8,6 +8,7 @@
       - move to section ... (brings up a chooser to choose the section to move to)
 * get rid of "unordered" section. everything should be "at this store" or "not at this store". unordered items just go to the end of "at this store" and get an order appropriate for wherever it lands
 * unchecking items in the products tab resulted in the item being rechecked moments later about 30-50% of the time. unclear whether it was reverted after a failed save, or if something else happend like it never made it to the network in the first place
+* should we just remmove the ability to reorder items when in "generate list" mode?
 * redo tabs to be small icon tabs at bottom of page, iOS style, instead of weird big tabs at top of page
 * scroll speed on actual mobile device is still too slow, despite it being just right on the desktop version. need to increase the acceleration multiplier
   - bumped scroll multipler from 3.5 to 6

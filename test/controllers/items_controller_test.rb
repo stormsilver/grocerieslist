@@ -10,6 +10,16 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     @item_to_remove = items(:two)
   end
 
+  test 'index returns camelCase serialized items' do
+    get items_url, as: :json
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal Item.count, body.length
+    first_item = body.find { |entry| entry['id'] == @item.id }
+    assert_not_nil first_item
+    assert_equal %w[id createdAt updatedAt lockVersion name needed categoryId], first_item.keys
+  end
+
   test 'updates, creates, and removes items' do
     payload = {
       items: [

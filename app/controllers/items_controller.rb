@@ -1,10 +1,8 @@
 class ItemsController < ApplicationController
-  before_action :set_item, only: %i[show]
-
   # GET /items
   # GET /items.json
   def index
-    @items = Item.all
+    render json: ItemResource.new(Item.all).serialize
   end
 
   # PATCH/PUT /items
@@ -57,10 +55,7 @@ class ItemsController < ApplicationController
 
     broadcast_changes(
       type: 'items',
-      updates: serialize_records(
-        created_items + updated_items,
-        fields: %w[id created_at updated_at name needed category_id]
-      ),
+      updates: serialize_records(created_items + updated_items, resource: ItemResource),
       deletes: destroyed_ids
     )
 
@@ -68,11 +63,6 @@ class ItemsController < ApplicationController
   end
 
   private
-
-  # Use callbacks to share common setup or constraints between actions.
-  def set_item
-    @item = Item.find(params[:id])
-  end
 
   def item_params_for_bulk_update
     params.require(:items).collect do |item_params|
@@ -108,13 +98,13 @@ class ItemsController < ApplicationController
         {
           id: record.id,
           reason: 'missing_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at name needed category_id]).first
+          current: serialize_records(record, resource: ItemResource)
         }
       elsif record.lock_version != item[:lock_version].to_i
         {
           id: record.id,
           reason: 'stale_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at name needed category_id]).first
+          current: serialize_records(record, resource: ItemResource)
         }
       end
     end
