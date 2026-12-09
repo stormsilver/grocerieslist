@@ -48,7 +48,7 @@ Rails domain logic sits in `app/` (controllers, models, jobs, views). React modu
 
 ## Coding Style & Naming Conventions
 
-Use two-space indentation for Ruby and follow Rails naming (singular model classes, plural controllers ending with `Controller`). Keep service objects and jobs cohesive and in their dedicated subdirectories. Frontend code follows the React/Airbnb ESLint profile; name components in PascalCase, hooks in camelCase, and group co-located styles under the same folder. Format JavaScript and TypeScript with Prettier (`bunx prettier --write`) to enforce the 120-character width, single quotes, and trailing commas. Run `bundle exec rubocop` and `bunx eslint app/javascript` before opening a review to catch style regressions.
+Use two-space indentation for Ruby and follow Rails naming (singular model classes, plural controllers ending with `Controller`). Keep service objects and jobs cohesive and in their dedicated subdirectories. Frontend code uses ESLint's recommended rules with React and React Hooks recommendations; name components in PascalCase, hooks in camelCase, and group co-located styles under the same folder. Format JavaScript and TypeScript with Prettier (`bunx prettier --write`) to enforce the 120-character width, single quotes, and trailing commas. Run `bundle exec rubocop`, `bun run lint`, and `bunx prettier --check app/javascript` before opening a review to catch style regressions.
 
 ## Testing Guidelines
 

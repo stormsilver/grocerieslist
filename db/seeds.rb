@@ -27,7 +27,9 @@ Item.create! account:, name: 'Flossers', needed: false, store_items: [StoreItem.
 Item.create! account:, name: 'Floss', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Corn dogs', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Chili powder', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
-Item.create! account:, name: 'Lasagna Noodles', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
+Item.create! account:, name: 'Lasagna Noodles', needed: true,
+             store_items: [StoreItem.new(store: walmart, account:), StoreItem.new(store: aldi1, account:),
+                           StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Pull ups', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Salsa', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Rotel', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
@@ -35,7 +37,9 @@ Item.create! account:, name: 'Velveeta', needed: false, store_items: [StoreItem.
 Item.create! account:, name: 'Tabasco', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Crisco', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Diapers', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
-Item.create! account:, name: 'Spaghetti sauce', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
+Item.create! account:, name: 'Spaghetti sauce', needed: false,
+             store_items: [StoreItem.new(store: walmart, account:), StoreItem.new(store: aldi1, account:),
+                           StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Hand soap', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Prunes', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Face soap and lotion', needed: false,
@@ -49,8 +53,12 @@ Item.create! account:, name: 'Egg roll', needed: false, store_items: [StoreItem.
 Item.create! account:, name: 'Mascara', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Diaper cream', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Vanilla', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
-Item.create! account:, name: 'Cream of tartar', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
-Item.create! account:, name: 'Baking Powder', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
+Item.create! account:, name: 'Cream of tartar', needed: true,
+             store_items: [StoreItem.new(store: walmart, account:), StoreItem.new(store: aldi1, account:),
+                           StoreItem.new(store: aldi2, account:)]
+Item.create! account:, name: 'Baking Powder', needed: true,
+             store_items: [StoreItem.new(store: walmart, account:), StoreItem.new(store: aldi1, account:),
+                           StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Sponges', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Stamps', needed: true, store_items: [StoreItem.new(store: walmart, account:)]
 Item.create! account:, name: 'Valentines', needed: false, store_items: [StoreItem.new(store: walmart, account:)]
@@ -207,15 +215,11 @@ Item.create! account:, name: 'Cream of chicken', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Cream of mushroom', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
-Item.create! account:, name: 'Spaghetti Sauce', needed: false,
-             store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Box Mac & Cheese', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Stuffing', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Pasta', needed: true,
-             store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
-Item.create! account:, name: 'Lasagna noodles', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Egg noodles', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
@@ -285,11 +289,7 @@ Item.create! account:, name: 'Paprika', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Garlic powder', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
-Item.create! account:, name: 'Cream of Tartar', needed: true,
-             store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Cinnamon', needed: true,
-             store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
-Item.create! account:, name: 'Baking powder', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]
 Item.create! account:, name: 'Worcestershire sauce', needed: true,
              store_items: [StoreItem.new(store: aldi1, account:), StoreItem.new(store: aldi2, account:)]

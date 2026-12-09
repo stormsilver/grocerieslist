@@ -24,6 +24,7 @@ export default defineConfig({
     },
   },
   test: {
+    include: ['app/javascript/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     environment: 'happy-dom',
     setupFiles: ['app/javascript/test/setupTests.js'],
     transformMode: {

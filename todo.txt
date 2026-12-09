@@ -1,3 +1,14 @@
+* remove sorting of items in everything except the "at this store" list
+  - these are the only items that should have a grab handle
+  - for all items, add a new icon that's maybe the three dots. clickign on it brings up a context menu
+    - in list tab:
+      - move to "at this store" (if in the "not at this store" section)
+      - move to "not at this store" (if in the "at this store" section)
+    - in products tab:
+      - move to section ... (brings up a chooser to choose the section to move to)
+* get rid of "unordered" section. everything should be "at this store" or "not at this store". unordered items just go to the end of "at this store" and get an order appropriate for wherever it lands
+* unchecking items in the products tab resulted in the item being rechecked moments later about 30-50% of the time. unclear whether it was reverted after a failed save, or if something else happend like it never made it to the network in the first place
+* redo tabs to be small icon tabs at bottom of page, iOS style, instead of weird big tabs at top of page
 * scroll speed on actual mobile device is still too slow, despite it being just right on the desktop version. need to increase the acceleration multiplier
   - bumped scroll multipler from 3.5 to 6
 * In the Products tab:
@@ -5,11 +16,12 @@
 * In the List tab:
   * collapse "not at this store" by default
   * sort list of stores in store chooser dropdown alphabetically
+  * cannot drag an item from "not at this store" to the store if the item is far down the "not at this store" list. it doesn't trigger the scrolling motion when dragged to the top of the section, or to the top of the screen
 * backend
   * when adding a new item, add a StoreItem for every store and place it at the top of the order
-* upgrade to rails 8
-  - install solid cable
-  - use it for real-time updates to keep multiple clients in sync with each other
+* use solid cable for real-time updates to keep multiple clients in sync with each other
+* are there issues with sqlite and rails and multiple threads?
+* convert JS to typescript
 
 
 
@@ -26,8 +38,3 @@
     - remember which store was selected
   * authn/authz
   * focus modal text input on open
-  * opens multiple tabs sometimes when launching from the app icon
-
-
-# Theoretically fixed:
-* bug: in the list view, when in "generate list" mode, if you check an item, the list in the "not at this store" section shows ALL items after the save, not just the unchecked ones
