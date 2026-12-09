@@ -11,6 +11,16 @@ class StoreItemsControllerTest < ActionDispatch::IntegrationTest
     @item = items(:two)
   end
 
+  test 'index returns camelCase serialized store items' do
+    get store_items_url, as: :json
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal StoreItem.count, body.length
+    first_store_item = body.find { |entry| entry['id'] == @store_item.id }
+    assert_not_nil first_store_item
+    assert_equal %w[id createdAt updatedAt lockVersion storeId itemId order], first_store_item.keys
+  end
+
   test 'updates, creates, and removes store items' do
     payload = {
       store_items: [

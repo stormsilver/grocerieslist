@@ -1,10 +1,8 @@
 class CategoriesController < ApplicationController
-  before_action :set_category, only: %i[show]
-
   # GET /categories
   # GET /categories.json
   def index
-    @categories = Category.all
+    render json: CategoryResource.new(Category.all).serialize
   end
 
   # PATCH/PUT /categories
@@ -57,10 +55,7 @@ class CategoriesController < ApplicationController
 
     broadcast_changes(
       type: 'categories',
-      updates: serialize_records(
-        created_categories + updated_categories,
-        fields: %w[id created_at updated_at name]
-      ),
+      updates: serialize_records(created_categories + updated_categories, resource: CategoryResource),
       deletes: destroyed_ids
     )
 
@@ -68,11 +63,6 @@ class CategoriesController < ApplicationController
   end
 
   private
-
-  # Use callbacks to share common setup or constraints between actions.
-  def set_category
-    @category = Category.find(params[:id])
-  end
 
   def category_params_for_bulk_update
     params.require(:categories).collect do |category_params|
@@ -107,13 +97,13 @@ class CategoriesController < ApplicationController
         {
           id: record.id,
           reason: 'missing_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at name]).first
+          current: serialize_records(record, resource: CategoryResource)
         }
       elsif record.lock_version != category[:lock_version].to_i
         {
           id: record.id,
           reason: 'stale_lock_version',
-          current: serialize_records([record], fields: %w[id created_at updated_at name]).first
+          current: serialize_records(record, resource: CategoryResource)
         }
       end
     end
