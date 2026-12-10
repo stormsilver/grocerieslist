@@ -32,12 +32,12 @@ export const Layout = ({ children }: PropsWithChildren) => {
           <ul className="navbar-nav text-center d-flex justify-content-center">
             <li className="nav-item">
               <NavLink to="/list" className="nav-link">
-                Products
+                Items
               </NavLink>
             </li>
             <li className="nav-item">
               <NavLink to="/shop" className="nav-link">
-                List
+                Shopping List
               </NavLink>
             </li>
           </ul>

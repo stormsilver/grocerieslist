@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, type ChangeEvent } from 'react';
+import { useEffect, useMemo, type ChangeEvent } from 'react';
 import { useApi } from '../contexts/ApiContext';
 import { useCurrentStore } from '../contexts/CurrentStoreContext';
+import { sortByName } from '../util';
 
 export const StoreSelector = () => {
   const { currentStore, setCurrentStore } = useCurrentStore();
@@ -14,16 +15,19 @@ export const StoreSelector = () => {
     }
   }, [stores, currentStore, setCurrentStore]);
 
-  if (!stores) return null;
+  const options = useMemo(
+    () =>
+      !stores || stores.length === 0
+        ? [<option key={0} value={0}></option>]
+        : stores.sort(sortByName).map((store) => (
+            <option key={store.id} value={store.id}>
+              {store.name}
+            </option>
+          )),
+    [stores]
+  );
 
-  const options =
-    stores.length === 0
-      ? [<option key={0} value={0}></option>]
-      : stores.map((store) => (
-          <option key={store.id} value={store.id}>
-            {store.name}
-          </option>
-        ));
+  if (!stores) return null;
 
   const onSelect = (e: ChangeEvent<HTMLSelectElement>) => {
     const store = stores.find((s) => s.id === parseInt(e.target.value, 10)) ?? null;

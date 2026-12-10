@@ -6,7 +6,6 @@
       - move to "not at this store" (if in the "at this store" section)
     - in products tab:
       - move to section ... (brings up a chooser to choose the section to move to)
-* get rid of "unordered" section. everything should be "at this store" or "not at this store". unordered items just go to the end of "at this store" and get an order appropriate for wherever it lands
 * unchecking items in the products tab resulted in the item being rechecked moments later about 30-50% of the time. unclear whether it was reverted after a failed save, or if something else happend like it never made it to the network in the first place
 * should we just remmove the ability to reorder items when in "generate list" mode?
 * redo tabs to be small icon tabs at bottom of page, iOS style, instead of weird big tabs at top of page
@@ -14,15 +13,10 @@
   - bumped scroll multipler from 3.5 to 6
 * In the Products tab:
   * searching should show matches in all categories, expanding categories as needed, hiding categories that don't have matches
-* In the List tab:
-  * collapse "not at this store" by default
-  * sort list of stores in store chooser dropdown alphabetically
-  * cannot drag an item from "not at this store" to the store if the item is far down the "not at this store" list. it doesn't trigger the scrolling motion when dragged to the top of the section, or to the top of the screen
-* backend
-  * when adding a new item, add a StoreItem for every store and place it at the top of the order
 * use solid cable for real-time updates to keep multiple clients in sync with each other
 * are there issues with sqlite and rails and multiple threads?
-* convert JS to typescript
+* some kind of quantity field
+
 
 
 

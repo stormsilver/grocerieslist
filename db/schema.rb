@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   create_table "account_users", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "user_id", null: false
@@ -48,7 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_16_120000) do
   end
 
   create_table "store_items", force: :cascade do |t|
-    t.integer "order"
+    t.integer "order", null: false
     t.integer "store_id"
     t.integer "item_id", null: false
     t.integer "account_id", null: false

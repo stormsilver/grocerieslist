@@ -1,6 +1,6 @@
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
+import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import { ApiProvider } from '../contexts/ApiContext';
 import { CurrentStoreProvider } from '../contexts/CurrentStoreContext';
 import { Layout } from './Layout';
@@ -10,11 +10,11 @@ import { Shop } from './Shop';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: 0,
       refetchOnWindowFocus: false,
     },
     mutations: {
-      retry: 1,
+      retry: 0,
     },
   },
   queryCache: new QueryCache({
@@ -32,7 +32,7 @@ export const App = () => {
           <CurrentStoreProvider>
             <Layout>
               <Routes>
-                <Route path="/" element={<List />} />
+                <Route path="/" element={<Navigate to="/list" />} />
                 <Route path="/list" element={<List />} />
                 <Route path="/shop" element={<Shop />} />
               </Routes>
